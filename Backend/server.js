@@ -25,18 +25,38 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Database Connection
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log('MongoDB Connected'))
-  .catch(err => console.log(err));
-  // const connectDB = require(./config/db)
-  //connectDB()
+const mongoUri = process.env.MONGO_URI;
+if (mongoUri) {
+  mongoose.connect(mongoUri)
+    .then(() => console.log('MongoDB connected'))
+    .catch(error => {
+      console.error('MongoDB connection failed (%s). Check MONGO_URI and database access.', error.name);
+    });
+} else {
+  console.error('MongoDB connection skipped because MONGO_URI is not set.');
+}
+
+function requireDatabase(req, res, next) {
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({ message: 'The database is temporarily unavailable.' });
+  }
+
+  next();
+}
 
 // Routes
-app.use('/api/auth', require('./routes/auth'));
-app.use('/api/products', require('./routes/products'));
-app.use('/api/orders', require('./routes/orders'));
-app.use('/api/users', require('./routes/users'));
+app.get('/api', (req, res) => {
+  res.json({
+    service: 'ShopHub API',
+    health: '/health',
+    products: '/api/products'
+  });
+});
+
+app.use('/api/auth', requireDatabase, require('./routes/auth'));
+app.use('/api/products', requireDatabase, require('./routes/products'));
+app.use('/api/orders', requireDatabase, require('./routes/orders'));
+app.use('/api/users', requireDatabase, require('./routes/users'));
 
 app.get('/', (req, res) => {
   res.send('E-commerce API is running');

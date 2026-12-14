@@ -14,6 +14,7 @@ const Home = () => {
   const [products, setProducts] = useState([]);
   const [recommendedProducts, setRecommendedProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [productLoadFailed, setProductLoadFailed] = useState(false);
   const [loadingRecommendations, setLoadingRecommendations] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
 
@@ -46,6 +47,7 @@ const Home = () => {
   const fetchProducts = async () => {
     try {
       setLoading(true);
+      setProductLoadFailed(false);
       const params = new URLSearchParams();
 
       if (filters.search) params.append('search', filters.search);
@@ -78,6 +80,7 @@ const Home = () => {
         total: data.total || 0
       });
     } catch (error) {
+      setProductLoadFailed(true);
       console.error('Failed to fetch products:', error);
     } finally {
       setLoading(false);
@@ -231,6 +234,17 @@ const Home = () => {
         <div className="flex-1">
           {loading ? (
              <Loader />
+          ) : productLoadFailed ? (
+            <div>
+              <p role="alert">Products are temporarily unavailable.</p>
+              <button
+                type="button"
+                onClick={fetchProducts}
+                className="mt-2 px-4 py-2 rounded bg-primary-600 text-white"
+              >
+                Try again
+              </button>
+            </div>
           ) : products.length === 0 ? (
             <p>No products found</p>
           ) : (
