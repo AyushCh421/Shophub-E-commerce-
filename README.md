@@ -12,7 +12,7 @@ The project follows **real-world backend architecture** and is fully deployed.
 https://shophub-e-commerce-yzcu.vercel.app
 
 ### 🔗 Backend API (Render)
-https://shophub-e-commerce-lfqo.onrender.com/api
+(https://shophub-e-commerce-lfqo.onrender.com/)
 
 ---
 
